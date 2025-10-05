@@ -1,0 +1,129 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Portal dos Simulados — Renato</title>
+  <style>
+    :root{
+      --bg:#0b1220; --card:#121a2a; --muted:#8fa3bf; --text:#eaf2ff;
+      --accent:#62a0ff; --accent2:#4ee3c2; --shadow:0 10px 30px rgba(0,0,0,.35);
+      --radius:16px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin:0; background:radial-gradient(1200px 800px at 10% -10%, #1a2440 0%, transparent 60%) no-repeat,
+                       radial-gradient(1200px 800px at 110% 10%, #11223a 0%, transparent 60%) no-repeat,
+                       var(--bg);
+      color:var(--text); font:16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,Arial;
+    }
+    header{
+      display:flex; align-items:center; gap:14px; padding:14px 18px; position:sticky; top:0; z-index:10;
+      background:rgba(11,18,32,.7); backdrop-filter: blur(8px); border-bottom:1px solid rgba(255,255,255,.05);
+    }
+    .logo{ width:40px; height:40px; border-radius:12px; background:linear-gradient(135deg,var(--accent),var(--accent2)); box-shadow:var(--shadow);}
+    h1{ font-size:clamp(18px,2.6vw,26px); margin:0; }
+    .muted{ color:var(--muted); font-size:14px; }
+    nav{ display:flex; flex-wrap:wrap; gap:8px; margin-left:auto; }
+    .btn{
+      border:0; padding:10px 12px; border-radius:12px; cursor:pointer; font-weight:700; letter-spacing:.2px;
+      background:linear-gradient(135deg,#1e2a44,#17243e); color:var(--text); box-shadow:var(--shadow);
+      transition: transform .08s ease, filter .2s ease;
+    }
+    .btn:hover{ filter:brightness(1.06) }
+    .btn:active{ transform:translateY(1px) }
+    .btn.primary{ background:linear-gradient(135deg,var(--accent),#2a77ff) }
+    .wrap{ max-width:1200px; margin:18px auto; padding:0 18px; }
+    .card{ background:linear-gradient(180deg,rgba(255,255,255,.02),rgba(255,255,255,.01));
+            border:1px solid rgba(255,255,255,.06); border-radius:var(--radius); box-shadow:var(--shadow); }
+    #frameWrap{ height: calc(100vh - 140px); }
+    #viewer{ width:100%; height:100%; border:0; border-radius:0 0 var(--radius) var(--radius); background:#0e1526; }
+    .topcard{ padding:16px; display:flex; align-items:center; gap:12px; justify-content:space-between; }
+    .title{ font-weight:800; letter-spacing:.3px; }
+    .row{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+    .pill{ padding:6px 10px; border-radius:999px; border:1px solid rgba(255,255,255,.12); color:var(--muted); font-size:12px; }
+    footer{ text-align:center; padding:14px; color:var(--muted); font-size:12px; }
+    @media (max-width:700px){
+      #frameWrap{ height: calc(100vh - 180px); }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo"></div>
+    <div>
+      <h1>Portal dos Simulados</h1>
+      <div class="muted">Acesse rapidamente o Simulado Geral, Matemática e Física — tudo em uma única página.</div>
+    </div>
+    <nav>
+      <button class="btn primary" data-target="simulado_geral.html">Simulado Geral</button>
+      <button class="btn" data-target="simulado_matematica_v3_gabarito (1).html">Matemática</button>
+      <button class="btn" data-target="simulado_fisica_v2_gabarito (1).html">Física</button>
+      <button class="btn" id="openNew">Abrir em nova aba</button>
+      <button class="btn" id="printBtn">Imprimir / PDF</button>
+    </nav>
+  </header>
+
+  <div class="wrap">
+    <div class="card">
+      <div class="topcard">
+        <div class="row">
+          <span class="title" id="currentTitle">Escolha um simulado no menu acima</span>
+          <span class="pill" id="tip">Dica: no Modo Professor use o PIN <b>4321</b>.</span>
+        </div>
+        <div class="row">
+          <span class="pill">Exporta gabarito (JSON)</span>
+          <span class="pill">Importa gabarito</span>
+          <span class="pill">Imprime/Salva PDF</span>
+        </div>
+      </div>
+      <div id="frameWrap">
+        <iframe id="viewer" title="Visualizador de simulados"></iframe>
+      </div>
+    </div>
+    <footer>© 2025 Renato • Portal feito para aulas | Dúvidas: atualize o gabarito e clique em “Finalizar e Corrigir”.</footer>
+  </div>
+
+  <script>
+    const buttons = document.querySelectorAll('button[data-target]');
+    const viewer = document.getElementById('viewer');
+    const currentTitle = document.getElementById('currentTitle');
+    const openNew = document.getElementById('openNew');
+    const printBtn = document.getElementById('printBtn');
+
+    let currentHref = null;
+
+    function setActive(btn){
+      buttons.forEach(b => b.classList.remove('primary'));
+      btn.classList.add('primary');
+    }
+
+    function loadTarget(href, btn){
+      currentHref = href;
+      viewer.src = href;
+      currentTitle.textContent = btn ? btn.textContent : href;
+      if(btn) setActive(btn);
+      localStorage.setItem('portal_last', href);
+    }
+
+    buttons.forEach(btn => btn.addEventListener('click', () => loadTarget(btn.dataset.target, btn)));
+
+    openNew.addEventListener('click', () => { if(currentHref) window.open(currentHref, '_blank'); });
+
+    printBtn.addEventListener('click', () => {
+      const frame = document.getElementById('viewer');
+      if(frame && frame.contentWindow) { frame.contentWindow.focus(); frame.contentWindow.print(); }
+      else { window.print(); }
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const last = localStorage.getItem('portal_last');
+      const defaultHref = "simulado_geral.html";
+      const target = last || defaultHref;
+      const btn = Array.from(buttons).find(b => b.dataset.target === target);
+      loadTarget(target, btn || buttons[0]);
+    });
+  </script>
+</body>
+</html>

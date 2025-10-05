@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Simulado Geral — Educação & Legislação (ECA • BNCC • PNE • Currículo Paulista • Equidade • Tecnologia)</title>
+  <style>
+    :root{
+      --bg:#0b1220;
+      --card:#121a2a;
+      --muted:#8fa3bf;
+      --text:#eaf2ff;
+      --accent:#62a0ff;
+      --accent-2:#4ee3c2;
+      --danger:#ff6b6b;
+      --ok:#69db7c;
+      --shadow:0 10px 30px rgba(0,0,0,.35);
+      --radius:16px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; padding:24px;
+      background: radial-gradient(1200px 800px at 10% -10%, #1a2440 0%, transparent 60%) no-repeat,
+                  radial-gradient(1200px 800px at 110% 10%, #11223a 0%, transparent 60%) no-repeat,
+                  var(--bg);
+      color:var(--text); font:16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,Arial;
+    }
+    .wrap{max-width:1060px; margin:0 auto;}
+    header{display:flex; align-items:center; gap:16px; margin-bottom:18px;}
+    .logo{width:56px; height:56px; border-radius:14px; background:linear-gradient(135deg, var(--accent), var(--accent-2)); box-shadow:var(--shadow);}
+    h1{margin:0; font-size:clamp(20px, 3.2vw, 34px);}
+    .subtitle{margin-top:4px; color:var(--muted)}
+    .toolbar{display:flex; flex-wrap:wrap; gap:10px; margin:18px 0 10px}
+    .btn{
+      border:0; padding:10px 14px; border-radius:12px;
+      background:linear-gradient(135deg, #1e2a44, #17243e);
+      color:var(--text); cursor:pointer; box-shadow: var(--shadow);
+      transition: transform .08s ease, filter .2s ease;
+      font-weight:600; letter-spacing:.2px;
+    }
+    .btn:hover{filter:brightness(1.05)}
+    .btn:active{transform:translateY(1px)}
+    .btn.primary{background:linear-gradient(135deg, var(--accent), #2a77ff)}
+    .btn.good{background:linear-gradient(135deg, #2d995e, #1d7a49)}
+    .btn.warn{background:linear-gradient(135deg, #8b2d2d, #a23b3b)}
+    .card{
+      background:linear-gradient(180deg, rgba(255,255,255,.02), rgba(255,255,255,.01));
+      border:1px solid rgba(255,255,255,.06);
+      border-radius:var(--radius);
+      box-shadow: var(--shadow);
+      padding:16px 18px; margin:14px 0;
+    }
+    .question{padding:16px; border-radius:12px; background:rgba(255,255,255,.02); border:1px solid rgba(255,255,255,.05);}
+    .qhead{display:flex; align-items:baseline; gap:10px; margin-bottom:8px}
+    .qnum{
+      font-weight:700; color:var(--accent-2);
+      background:rgba(78,227,194,.12); border:1px solid rgba(78,227,194,.3);
+      padding:2px 10px; border-radius:999px;
+    }
+    .topic{font-size:12px; color:#bee9ff; background:rgba(98,160,255,.15); padding:2px 8px; border-radius:999px; border:1px solid rgba(98,160,255,.4)}
+    .qstem{font-size:17px}
+    .qstatus{font-weight:700; margin-left:auto;}
+    .qstatus.ok{color:var(--ok)}
+    .qstatus.bad{color:var(--danger)}
+    .options{display:grid; gap:10px; margin-top:10px}
+    label.opt{
+      display:flex; gap:12px; align-items:flex-start;
+      padding:10px 12px; border:1px solid rgba(255,255,255,.08);
+      border-radius:12px; background:rgba(255,255,255,.03);
+      cursor:pointer;
+    }
+    label.opt:hover{background:rgba(255,255,255,.05)}
+    .opt.correct{border-color: rgba(105,219,124,.6);}
+    .opt.hit{background:rgba(105,219,124,.15);}
+    .opt.miss{background:rgba(255,107,107,.18); border-color: rgba(255,107,107,.6);}
+    .teacher{display:none; gap:8px; align-items:center; margin-top:8px}
+    .teacher.active{display:flex}
+    .badge{padding:4px 8px; border-radius:8px; font-size:12px; border:1px solid rgba(255,255,255,.12); color:var(--muted)}
+    .result{display:none; margin-top:10px; padding:12px; border-radius:12px; background:rgba(255,255,255,.03); border:1px solid rgba(255,255,255,.08)}
+    .result.show{display:block}
+    .score{font-size:20px; font-weight:800; color:var(--accent)}
+    .correct{color:var(--ok)}
+    .wrong{color:var(--danger)}
+    .grid{display:grid; gap:14px}
+    @media (min-width:800px){
+      .grid{grid-template-columns: 1fr 330px;}
+      .side{ position:sticky; top:14px; height:fit-content; }
+    }
+    .side .card{position:relative}
+    .pinbox input{
+      width:100%; padding:10px 12px; border-radius:10px; border:1px solid rgba(255,255,255,.16);
+      background:rgba(255,255,255,.04); color:var(--text)
+    }
+    .list{ display:grid; gap:6px; grid-template-columns: repeat(auto-fit,minmax(42px,1fr)); }
+    .pill{
+      display:flex; align-items:center; justify-content:center; height:38px;
+      background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.12); border-radius:10px;
+      font-weight:700; color:var(--muted)
+    }
+    .pill.done{background:rgba(98,160,255,.14); color:#dfeaff; border-color:rgba(98,160,255,.45)}
+    .pill.miss{background:rgba(255,107,107,.12); color:#ffdada; border-color:rgba(255,107,107,.4)}
+    .alert{margin:8px 0; padding:10px; border:1px solid rgba(255,255,255,.12); border-radius:10px; background:rgba(255,255,255,.04)}
+    .divider{margin:18px 0; height:1px; background:rgba(255,255,255,.1); border:0}
+    .legend{display:flex; gap:8px; flex-wrap:wrap; color:var(--muted); font-size:12px}
+    .legend span{padding:4px 8px; border:1px solid rgba(255,255,255,.12); border-radius:999px}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="logo"></div>
+      <div>
+        <h1>Simulado Geral — Educação & Legislação</h1>
+        <div class="subtitle">ECA • BNCC • PNE • Currículo Paulista • Equidade • Tecnologia (Valente/Almeida)</div>
+        <div class="legend">
+          <span>PIN do Modo Professor: <b>4321</b></span>
+          <span>Exportar/Importar gabarito (JSON)</span>
+          <span>Imprimir/PDF</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="grid">
+      <main id="quiz"></main>
+
+      <aside class="side">
+        <div class="card">
+          <h3 style="margin-top:0">Controles</h3>
+          <div id="gabaritoStatus" class="alert">Gabarito não definido para todas as questões.</div>
+          <div class="toolbar">
+            <button class="btn primary" id="btnSubmit">Finalizar e Corrigir</button>
+            <button class="btn" id="btnPrint">Imprimir / PDF</button>
+            <button class="btn" id="btnExport">Baixar respostas (JSON)</button>
+          </div>
+
+          <div class="result" id="resultBox">
+            <div><span class="score" id="scoreTxt">0</span> acertos</div>
+            <div id="details"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-top:0">Modo Professor</h3>
+          <div class="pinbox">
+            <label class="badge">PIN padrão: 4321</label>
+            <input id="pin" type="password" placeholder="Digite o PIN para editar gabarito">
+          </div>
+          <div class="toolbar">
+            <button class="btn good" id="btnTeacher">Ativar edição</button>
+            <button class="btn warn" id="btnClear">Limpar gabarito</button>
+          </div>
+          <div class="toolbar">
+            <button class="btn" id="btnImportKey">Importar gabarito (.json)</button>
+            <button class="btn" id="btnExportKey">Exportar gabarito</button>
+          </div>
+          <div class="badge">Formato do gabarito (JSON): { "1":"C","2":"A","3":"D" }</div>
+          <h4>Progresso</h4>
+          <div class="list" id="progress"></div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script id="questions-data" type="application/json">
+  [
+    {"num":1,"topic":"ECA","stem":"Segundo o ECA (Lei 8.069/1990), é direito da criança e do adolescente, no campo educacional, visando ao pleno desenvolvimento, à cidadania e à qualificação para o trabalho:","options":["Acesso apenas ao ensino fundamental obrigatório.","Acesso e permanência na escola com igualdade de condições.","Apenas educação em tempo integral.","Apenas ensino técnico gratuito.","Acesso condicionado ao rendimento escolar."]},
+    {"num":2,"topic":"ECA","stem":"De acordo com o ECA, é dever do Estado garantir, EXCETO:","options":["Atendimento educacional especializado aos portadores de deficiência.","Acesso à escola pública e gratuita próxima de sua residência.","Oferta de material didático e transporte escolar, quando necessário.","Exclusão de estudantes com baixo rendimento.","Programas suplementares de assistência à saúde do escolar."]},
+    {"num":3,"topic":"BNCC","stem":"A BNCC (Res. CNE/CP nº 2/2017) define 10 competências gerais. Aquela que trata do uso crítico e responsável de tecnologias digitais é:","options":["Competência 2","Competência 4","Competência 5","Competência 7","Competência 10"]},
+    {"num":4,"topic":"BNCC","stem":"Na BNCC, a organização por competências e habilidades implica que as redes devem:","options":["Substituir completamente conteúdos factuais.","Priorizar exclusivamente avaliações padronizadas.","Alinhar currículo, avaliação e formação docente a competências.","Eliminar itinerários formativos no EM.","Reduzir a carga horária das áreas de Linguagens."]},
+    {"num":5,"topic":"PNE","stem":"O PNE (Lei 13.005/2014) estabelece metas decenais. Uma diretriz central é:","options":["Universalização do ensino superior gratuito imediato.","Expansão da educação integral e melhoria da qualidade com foco em equidade.","Extinção da EJA.","Redução de investimento público em educação.","Substituição do IDEB por avaliações internacionais."]},
+    {"num":6,"topic":"PNE","stem":"Entre as metas do PNE destacam-se, EXCETO:","options":["Valorização docente com equiparação salarial.","Ampliação do acesso à Educação Infantil.","Universalização do EM para a população de 15 a 17 anos.","Eliminação da formação continuada de professores.","Elevação do IDEB."]},
+    {"num":7,"topic":"Currículo Paulista","stem":"O Currículo Paulista (Res. SEDUC nº 86/2020) alinha-se à BNCC e enfatiza:","options":["Uniformização rígida de conteúdos para todo o estado.","Competências e equidade, considerando diversidade cultural e regional.","Apenas avaliação somativa.","Tecnologia como disciplina isolada.","Eliminação de projetos de vida."]},
+    {"num":8,"topic":"Equidade/Antirracismo","stem":"À luz de Silvio Almeida (Racismo Estrutural), políticas escolares efetivas devem:","options":["Focar apenas na meritocracia individual.","Ignorar desigualdades históricas para evitar 'vitimismo'.","Reconhecer que o racismo se manifesta nas instituições e agir curricular e institucionalmente.","Restringir ações afirmativas à área de esportes.","Substituir conteúdos afro-brasileiros por europeus clássicos."]},
+    {"num":9,"topic":"Equidade/Leis","stem":"Assinale a alternativa correta sobre Leis 10.639/2003 e 11.645/2008:","options":["Tornam facultativo o ensino de história e cultura afro-brasileira e indígena.","Obrigam o ensino de história e cultura afro-brasileira e indígena em todo o currículo.","Restringem-se à disciplina de História do 9º ano.","Aplicam-se apenas a escolas federais.","Vigem somente no ensino superior."]},
+    {"num":10,"topic":"Tecnologia (Valente/Almeida)","stem":"Para Valente e Almeida, a tecnologia na educação deve ser:","options":["Fim em si mesma, com foco em novidades.","Instrumento para autoria, resolução de problemas e pensamento crítico (construcionismo).","Usada apenas para tarefas repetitivas.","Restringida a laboratórios.","Substituta integral do professor."]},
+    {"num":11,"topic":"Gestão Democrática","stem":"Conselho Escolar, segundo diretrizes do MEC, tem natureza:","options":["Executiva e punitiva.","Informativa apenas.","Político-educativa, deliberativa e consultiva.","Meramente simbólica.","Exclusiva da direção."]},
+    {"num":12,"topic":"Direitos Digitais (LDB art. 4º, XII)","stem":"A garantia legal ligada à educação digital na LDB envolve:","options":["Somente instalação de laboratórios.","Conectividade e integração pedagógica de recursos digitais de forma equitativa.","Apenas treinamento de TI para gestores.","Bloqueio de redes sociais.","Substituição de aulas presenciais."]}
+  ]
+  </script>
+
+  <script>
+  const data = JSON.parse(document.getElementById('questions-data').textContent);
+  const quizEl = document.getElementById('quiz');
+  const progressEl = document.getElementById('progress');
+  const statusEl = document.getElementById('gabaritoStatus');
+  const resultBox = document.getElementById('resultBox');
+  const scoreTxt = document.getElementById('scoreTxt');
+  const details = document.getElementById('details');
+
+  const btnSubmit = document.getElementById('btnSubmit');
+  const btnPrint = document.getElementById('btnPrint');
+  const btnExport = document.getElementById('btnExport');
+
+  const pinInput = document.getElementById('pin');
+  const btnTeacher = document.getElementById('btnTeacher');
+  const btnClear = document.getElementById('btnClear');
+  const btnImportKey = document.getElementById('btnImportKey');
+  const btnExportKey = document.getElementById('btnExportKey');
+
+  const PIN = "4321";
+  let teacherMode = false;
+  let key = {}; // gabarito { "1":"B", ... }
+  let answers = {}; // respostas do aluno { "1":"A", ... }
+
+  function render(){
+    quizEl.innerHTML = "";
+    progressEl.innerHTML = "";
+    data.forEach((q, idx)=>{
+      const num = q.num ?? (idx+1);
+      const wrap = document.createElement('div');
+      wrap.className = "card question";
+      wrap.dataset.num = num;
+
+      const head = document.createElement('div');
+      head.className = "qhead";
+      head.innerHTML = `<span class="qnum">#${num}</span>
+                        ${q.topic ? `<span class="topic">${q.topic}</span>`:""}
+                        <div class="qstem">${q.stem}</div>
+                        <div class="qstatus" id="status-${num}"></div>`;
+      wrap.appendChild(head);
+
+      const opts = document.createElement('div');
+      opts.className = "options";
+
+      q.options.forEach((optText, i)=>{
+        const letter = String.fromCharCode(65+i); // A, B, C...
+        const id = `q${num}_${letter}`;
+        const label = document.createElement('label');
+        label.className = "opt";
+        label.htmlFor = id;
+        label.innerHTML = `<input type="radio" id="${id}" name="q${num}" value="${letter}" style="accent-color:#5fb1ff">
+                           <div><b>(${letter})</b> ${optText}</div>`;
+        label.addEventListener('click', ()=>{
+          answers[num] = letter;
+          updateProgress();
+        });
+        opts.appendChild(label);
+      });
+
+      // Modo professor
+      const teacher = document.createElement('div');
+      teacher.className = "teacher";
+      teacher.id = `teacher-${num}`;
+      teacher.innerHTML = `<span class="badge">Definir gabarito:</span>`;
+      q.options.forEach((_, i)=>{
+        const letter = String.fromCharCode(65+i);
+        const b = document.createElement('button');
+        b.className = "btn";
+        b.textContent = letter;
+        b.addEventListener('click', ()=>{
+          key[num] = letter;
+          updateProgress();
+          paintKey(num);
+        });
+        teacher.appendChild(b);
+      });
+      wrap.appendChild(opts);
+      wrap.appendChild(teacher);
+      quizEl.appendChild(wrap);
+
+      const pill = document.createElement('div');
+      pill.className = "pill";
+      pill.id = `pill-${num}`;
+      pill.textContent = num;
+      progressEl.appendChild(pill);
+    });
+
+    updateProgress();
+  }
+
+  function paintKey(num){
+    const wrap = document.querySelector(`.question[data-num="${num}"]`);
+    wrap.querySelectorAll('.opt').forEach(opt=>opt.classList.remove('correct'));
+    const correct = key[num];
+    if(!correct) return;
+    const id = `q${num}_${correct}`;
+    const label = wrap.querySelector(`label[for="${id}"]`);
+    if(label){ label.classList.add('correct'); }
+  }
+
+  function updateProgress(){
+    let defined = 0;
+    data.forEach((q, idx)=>{
+      const num = q.num ?? (idx+1);
+      const pill = document.getElementById(`pill-${num}`);
+      if(key[num]){ defined++; pill.classList.add('done'); } else { pill.classList.remove('done'); }
+      if(answers[num] && !key[num]) { pill.classList.add('miss'); } else { pill.classList.remove('miss'); }
+    });
+    statusEl.textContent = defined === data.length ? "Gabarito definido para todas as questões." : "Gabarito não definido para todas as questões.";
+  }
+
+  btnTeacher.addEventListener('click', ()=>{
+    if(pinInput.value !== PIN){ alert("PIN incorreto"); return; }
+    teacherMode = !teacherMode;
+    document.querySelectorAll('.teacher').forEach(el=>{
+      el.classList.toggle('active', teacherMode);
+    });
+    btnTeacher.textContent = teacherMode ? "Desativar edição" : "Ativar edição";
+    if(teacherMode){
+      data.forEach((q, idx)=>{ paintKey(q.num ?? (idx+1)); });
+    }else{
+      document.querySelectorAll('.opt').forEach(el=>el.classList.remove('correct'));
+    }
+  });
+
+  btnClear.addEventListener('click', ()=>{
+    if(!confirm("Limpar gabarito e respostas?")) return;
+    key = {};
+    answers = {};
+    document.querySelectorAll('input[type=radio]').forEach(r=>r.checked=false);
+    document.querySelectorAll('.opt').forEach(el=>el.classList.remove('hit','miss','correct'));
+    document.querySelectorAll('.qstatus').forEach(s=>s.textContent="");
+    document.querySelectorAll('.pill').forEach(p=>p.classList.remove('done','miss'));
+    resultBox.classList.remove('show');
+    updateProgress();
+  });
+
+  btnSubmit.addEventListener('click', ()=>{
+    let hits = 0;
+    data.forEach((q, idx)=>{
+      const num = q.num ?? (idx+1);
+      const correct = key[num];
+      const chosen = answers[num];
+      const wrap = document.querySelector(`.question[data-num="${num}"]`);
+      wrap.querySelectorAll('.opt').forEach(el=>el.classList.remove('hit','miss','correct'));
+      if(correct){
+        const idc = `q${num}_${correct}`;
+        const labC = wrap.querySelector(`label[for="${idc}"]`);
+        if(labC) labC.classList.add('correct');
+      }
+      if(chosen){
+        const id = `q${num}_${chosen}`;
+        const lab = wrap.querySelector(`label[for="${id}"]`);
+        if(lab){
+          if(chosen===correct){ lab.classList.add('hit'); hits++; }
+          else { lab.classList.add('miss'); }
+        }
+      }
+      const s = document.getElementById(`status-${num}`);
+      s.classList.remove('ok','bad');
+      if(chosen && correct){
+        s.textContent = chosen===correct ? "✔ correta" : "✖ incorreta";
+        s.classList.add(chosen===correct ? 'ok' : 'bad');
+      }else{
+        s.textContent = "";
+      }
+    });
+    scoreTxt.textContent = hits;
+    details.textContent = `${hits} de ${data.length} questões corretas.`;
+    resultBox.classList.add('show');
+  });
+
+  btnPrint.addEventListener('click', ()=>{ window.print(); });
+  btnExport.addEventListener('click', ()=>{
+    const blob = new Blob([JSON.stringify(answers, null, 2)], {type:"application/json"});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = "respostas_aluno.json";
+    a.click(); URL.revokeObjectURL(url);
+  });
+  btnExportKey.addEventListener('click', ()=>{
+    const blob = new Blob([JSON.stringify(key, null, 2)], {type:"application/json"});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = "gabarito.json";
+    a.click(); URL.revokeObjectURL(url);
+  });
+  btnImportKey.addEventListener('click', ()=>{
+    const inp = document.createElement('input');
+    inp.type = "file"; inp.accept = ".json,application/json";
+    inp.onchange = ()=>{
+      const f = inp.files[0];
+      const reader = new FileReader();
+      reader.onload = ()=>{
+        try{
+          const obj = JSON.parse(reader.result);
+          key = obj;
+          updateProgress();
+        }catch(e){ alert("JSON inválido"); }
+      };
+      reader.readAsText(f);
+    };
+    inp.click();
+  });
+
+  render();
+  </script>
+</body>
+</html>

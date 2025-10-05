@@ -1,0 +1,599 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Simulado de Matemática – Correção Visual</title>
+  <style>
+    :root{
+      --bg:#0b1220;
+      --card:#121a2a;
+      --muted:#8fa3bf;
+      --text:#eaf2ff;
+      --accent:#62a0ff;
+      --accent-2:#4ee3c2;
+      --danger:#ff6b6b;
+      --ok:#69db7c;
+      --shadow:0 10px 30px rgba(0,0,0,.35);
+      --radius:16px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; padding:24px;
+      background: radial-gradient(1200px 800px at 10% -10%, #1a2440 0%, transparent 60%) no-repeat,
+                  radial-gradient(1200px 800px at 110% 10%, #11223a 0%, transparent 60%) no-repeat,
+                  var(--bg);
+      color:var(--text); font:16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,Arial;
+    }
+    .wrap{max-width:1060px; margin:0 auto;}
+    header{display:flex; align-items:center; gap:16px; margin-bottom:18px;}
+    .logo{width:56px; height:56px; border-radius:14px; background:linear-gradient(135deg, var(--accent), var(--accent-2)); box-shadow:var(--shadow);}
+    h1{margin:0; font-size:clamp(20px, 3.2vw, 34px);}
+    .subtitle{margin-top:4px; color:var(--muted)}
+    .toolbar{display:flex; flex-wrap:wrap; gap:10px; margin:18px 0 10px}
+    .btn{
+      border:0; padding:10px 14px; border-radius:12px;
+      background:linear-gradient(135deg, #1e2a44, #17243e);
+      color:var(--text); cursor:pointer; box-shadow: var(--shadow);
+      transition: transform .08s ease, filter .2s ease;
+      font-weight:600; letter-spacing:.2px;
+    }
+    .btn:hover{filter:brightness(1.05)}
+    .btn:active{transform:translateY(1px)}
+    .btn.primary{background:linear-gradient(135deg, var(--accent), #2a77ff)}
+    .btn.good{background:linear-gradient(135deg, #2d995e, #1d7a49)}
+    .btn.warn{background:linear-gradient(135deg, #8b2d2d, #a23b3b)}
+    .card{
+      background:linear-gradient(180deg, rgba(255,255,255,.02), rgba(255,255,255,.01));
+      border:1px solid rgba(255,255,255,.06);
+      border-radius:var(--radius);
+      box-shadow: var(--shadow);
+      padding:16px 18px; margin:14px 0;
+    }
+    .question{padding:16px; border-radius:12px; background:rgba(255,255,255,.02); border:1px solid rgba(255,255,255,.05);}
+    .qhead{display:flex; align-items:baseline; gap:10px; margin-bottom:8px}
+    .qnum{
+      font-weight:700; color:var(--accent-2);
+      background:rgba(78,227,194,.12); border:1px solid rgba(78,227,194,.3);
+      padding:2px 10px; border-radius:999px;
+    }
+    .qstem{font-size:17px}
+    .qstatus{font-weight:700; margin-left:auto;}
+    .qstatus.ok{color:var(--ok)}
+    .qstatus.bad{color:var(--danger)}
+    .options{display:grid; gap:10px; margin-top:10px}
+    label.opt{
+      display:flex; gap:12px; align-items:flex-start;
+      padding:10px 12px; border:1px solid rgba(255,255,255,.08);
+      border-radius:12px; background:rgba(255,255,255,.03);
+      cursor:pointer;
+    }
+    label.opt:hover{background:rgba(255,255,255,.05)}
+    .opt.correct{border-color: rgba(105,219,124,.6);}
+    .opt.hit{background:rgba(105,219,124,.15);}
+    .opt.miss{background:rgba(255,107,107,.18); border-color: rgba(255,107,107,.6);}
+    .teacher{display:none; gap:8px; align-items:center; margin-top:8px}
+    .teacher.active{display:flex}
+    .badge{padding:4px 8px; border-radius:8px; font-size:12px; border:1px solid rgba(255,255,255,.12); color:var(--muted)}
+    .result{display:none; margin-top:10px; padding:12px; border-radius:12px; background:rgba(255,255,255,.03); border:1px solid rgba(255,255,255,.08)}
+    .result.show{display:block}
+    .score{font-size:20px; font-weight:800; color:var(--accent)}
+    .correct{color:var(--ok)}
+    .wrong{color:var(--danger)}
+    .grid{display:grid; gap:14px}
+    @media (min-width:800px){
+      .grid{grid-template-columns: 1fr 330px;}
+      .side{ position:sticky; top:14px; height:fit-content; }
+    }
+    .side .card{position:relative}
+    .pinbox input{
+      width:100%; padding:10px 12px; border-radius:10px; border:1px solid rgba(255,255,255,.16);
+      background:rgba(255,255,255,.04); color:var(--text)
+    }
+    .list{ display:grid; gap:6px; grid-template-columns: repeat(auto-fit,minmax(42px,1fr)); }
+    .pill{
+      display:flex; align-items:center; justify-content:center; height:38px;
+      background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.12); border-radius:10px;
+      font-weight:700; color:var(--muted)
+    }
+    .pill.done{background:rgba(98,160,255,.14); color:#dfeaff; border-color:rgba(98,160,255,.45)}
+    .pill.miss{background:rgba(255,107,107,.12); color:#ffdada; border-color:rgba(255,107,107,.4)}
+    .alert{margin:8px 0; padding:10px; border:1px solid rgba(255,255,255,.12); border-radius:10px; background:rgba(255,255,255,.04)}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="logo"></div>
+      <div>
+        <h1>Simulado de Matemática – Correção Visual</h1>
+        <div class="subtitle">Defina o gabarito no Modo Professor (PIN 4321) e clique em “Finalizar e Corrigir”.</div>
+      </div>
+    </header>
+
+    <div class="grid">
+      <main id="quiz"></main>
+
+      <aside class="side">
+        <div class="card">
+          <h3 style="margin-top:0">Controles</h3>
+          <div id="gabaritoStatus" class="alert">Gabarito não definido para todas as questões.</div>
+          <div class="toolbar">
+            <button class="btn primary" id="btnSubmit">Finalizar e Corrigir</button>
+            <button class="btn" id="btnPrint">Imprimir / PDF</button>
+            <button class="btn" id="btnExport">Baixar respostas (JSON)</button>
+          </div>
+
+          <div class="result" id="resultBox">
+            <div><span class="score" id="scoreTxt">0</span> acertos</div>
+            <div id="details"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-top:0">Modo Professor</h3>
+          <div class="pinbox">
+            <label class="badge">PIN padrão: 4321</label>
+            <input id="pin" type="password" placeholder="Digite o PIN para editar gabarito">
+          </div>
+          <div class="toolbar">
+            <button class="btn good" id="btnTeacher">Ativar edição</button>
+            <button class="btn warn" id="btnClear">Limpar gabarito</button>
+          </div>
+          <div class="toolbar">
+            <button class="btn" id="btnImportKey">Importar gabarito (.json)</button>
+            <button class="btn" id="btnExportKey">Exportar gabarito</button>
+          </div>
+          <div class="badge">Formato do gabarito (JSON): { "1":"C","2":"A","3":"D" }</div>
+          <h4>Progresso</h4>
+          <div class="list" id="progress"></div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script id="questions-data" type="application/json">
+[
+  {
+    "num": 1,
+    "stem": "Ao discutirem as narrativas digitais, Almeida e Valente (2012) apresentam três categorias de estética propostas por Murray, que podem ser exploradas nos ambientes vir­ tuais. Uma delas, denominada imersão, é compreendida a partir do fato de os produtores e usuários serem",
+    "options": [
+      "dependentes dos recursos audiovisuais amplamente disponíveis, igualando nossas experiências como sujeitos sociais.",
+      "transportados para outros mundos ficcionais, anu­ lando temporariamente o mundo em que vivem, sem saírem do lugar.",
+      "hierarquizados no universo digital, sendo os usuá­ rios crescentemente reduzidos a espectadores das narrativas dos produtores, que se tornam influencia ­ dores.",
+      "determinados pelos recursos tecnológicos disponí ­ veis, reduzindo a equidade e a liberdade vivenciadas nas narrativas tradicionais orais e escritas.",
+      "guiados por uma noção de tempo expandido, exigida pela temporalidade linear de longa duração das nar­rativas presentes nos ambientes virtuais."
+    ]
+  },
+  {
+    "num": 2,
+    "stem": "Almeida (2019) observa que “parte da sociedade entende como um mero aspecto cultural o fato de negros e mu­ lheres receberem os piores salários e trabalharem mais horas, mesmo que isso contrarie disposições legais”, o que o autor atribui, especificamente,",
+    "options": [
+      "às ações afirmativas e políticas de quota no campo educacional, por enviesarem a percepção da popu ­ lação sobre a real capacidade da população negra.",
+      "às condições objetivas do capitalismo, ou seja, às dificuldades econômicas pelas quais a população brasileira passa devido ao descaso político.",
+      "à fragilidade do sistema judicial brasileiro, que é um aparato lento e burocrático na aplicação das san­ções trabalhistas.",
+      "à falta de adesão do debate racial ao campo da meri­tocracia, que viabilizaria a superação das condições de opressão por meio da educação dos indivíduos.",
+      "aos sistemas de educação e meios de comunicação de massa, enquanto aparelhos que produzem subje­tividades culturalmente adaptadas em seu interior.03. Araújo, Arantes e Pinheiro (2020) revisam as principais contribuições no campo da psicologia para a compreen ­ são do conceito projeto de vida. A partir do que discute Damon, os autores observam um paradoxo inerente ao construto, devido à intersecção entre dois campos:"
+    ]
+  },
+  {
+    "num": 4,
+    "stem": "De acordo com o que discutem Bacich, Tanzi Neto e Trevisani (2015), as novas tecnologias têm ocasionado uma mudança de mentalidade e de paradigma. Nesse contexto, pela facilidade de acesso à informação, novas formas de aprendizagem surgem, com conhecimentos sendo construídos",
+    "options": [
+      "de forma coletiva e compartilhados.",
+      "rapidamente, materializando saberes instantâneos e imediatos.",
+      "unidirecional e autonomamente, por cada indivíduo.",
+      "centralizada e hierarquicamente.",
+      "consistentemente e com rigor, por especialistas e autoridades."
+    ]
+  },
+  {
+    "num": 5,
+    "stem": "A partir do que discute Candau (2008) a respeito da igual ­ dade e da diferença no debate sobre direitos humanos e educação, assinale a alternativa correta.",
+    "options": [
+      "É urgente afirmar o polo da diferença e negar o da igualdade, uma vez que este se mostrou pouco eficaz na luta pelos direitos humanos ao longo do tempo.",
+      "A fim de afirmar a igualdade, faz­se necessário ne­gar a diferença, pois, do contrário, impera uma visão diferencialista absoluta, que relativiza a igualdade e enfraquece as conquistas dos direitos humanos.",
+      "Atualmente, a questão da diferença assume impor­tância especial e transforma­se num direito, referen­te não só ao direito de os diferentes serem iguais, mas ao direito de afirmar a diferença.",
+      "A igualdade tem maior centralidade e relevância hoje em dia, o que se vê pelo crescente interesse que ela desperta em detrimento da problematização da diferença.",
+      "O foco contemporâneo na diferença resulta da supe­ração da luta pela igualdade, tendo em vista a ampla efetivação social dos direitos humanos, com exce­ ção dos contextos de guerra e crise humanitária. 3 SEED2402/012-PEFM-Matemática Confidencial até o momento da aplicação.09. O que Morais, Rosa, Fernandez e Senna (2018) definem como “o processo por meio do qual uma nova informação (um novo conhecimento) se relaciona de maneira não arbitrária à estrutura cognitiva do estudante”?"
+    ]
+  },
+  {
+    "num": 7,
+    "stem": "Jerá Guarani (2020) observa as alterações que ocorre­ ram a partir do momento em que sua aldeia ficou mais acessível. Entre as mudanças, está aquela relacionada à alimentação. Conforme a autora, o objetivo de manter o povo guarani forte tem por trás a ideia de trabalhar cada vez mais",
+    "options": [
+      "a monocultura de exportação voltada a garantir a autonomia econômica dos guaranis.",
+      "a autonomia e a soberania alimentar guarani.",
+      "a aculturação dos guaranis diante das conquistas médicas científicas do Ocidente.",
+      "o amplo acesso aos alimentos da sociedade urbana desenvolvida.",
+      "a educação nutricional do povo guarani, segundo os padrões da OMS."
+    ]
+  },
+  {
+    "num": 8,
+    "stem": "Um aluno, apenas alguns dias após realizar com êxito ati­vidades sobre polígonos irregulares, passou a apresen ­ tar muitos erros e dificuldades na solução dos exercícios. Para enfrentar problemas de esquecimento como esse, Lemov (2023) recomenda uma técnica em específico:",
+    "options": [
+      "a prática da recuperação, processo de fazer com que os alunos se lembrem de informações que aprende ­ ram após um período estratégico.",
+      "a memorização mecânica, que consiste na prática de recapitular por meio de repetição exaustiva, fixando melhor os conteúdos.",
+      "a diversificação do formato, que garante uma coleta de dados sobre os alunos mais complexa, tornando sua observação mais subjetiva e aberta.",
+      "as anotações mentais sobre o erro mais comum, proporcionada quando o professor circula pela sala fazendo algumas perguntas e oferecendo incentivos ocasionais.",
+      "o autorrelato, em que o professor verifica, por meio de uma pergunta direta, se todos compreenderam o conteúdo ensinado. 4 SEED2402/012-PEFM-Matemática Confidencial até o momento da aplicação.14. Assinale a alternativa que completa corretamente a lacuna do excerto a seguir, adaptado das Matrizes de referência para avaliação: documento básico – Saresp (São Paulo/Estado; Secretaria da Educação, 2009): Entende­se por as modalidades estruturais da inteligência, ou melhor, o conjunto de ações e opera ­ ções mentais que o sujeito utiliza para estabelecer rela­ ções com e entre os objetos, situações, fenômenos e pessoas que deseja conhecer. Expressam o melhor que um aluno pôde fazer em uma situação de prova ou ava­liação, no contexto em que isso se deu."
+    ]
+  },
+  {
+    "num": 10,
+    "stem": "Morais, Rosa, Fernandez e Senna (2018) entendem que o grande diferencial dos roteiros de estudo comparati ­ vamente às sequências didáticas é que, nos roteiros de estudo,",
+    "options": [
+      "a duração é variável e há uma quantidade diversa de etapas e atividades, as quais são incompatíveis com as sequências didáticas.",
+      "o professor define previamente os conteúdos a serem estudados, a partir das determinações curri­ culares gerais e das decisões pedagógicas locais.",
+      "o produto final é apenas uma atividade de sistema­ tização e/ou fechamento, enquanto as sequências didáticas se realizam no tempo próprio do estudante.",
+      "os conteúdos são pré­selecionados pelos estudan ­ tes, pertencem ao contexto da realidade deles e são sempre cocriados por diferentes educadores.",
+      "os desafios a serem enfrentados pelos estudantes para que construam determinado conhecimento seguem uma progressão."
+    ]
+  },
+  {
+    "num": 11,
+    "stem": "Ao discutir o trabalho docente, a pedagogia e o ensino, Tardif (2014) identifica um “perigo que ameaça a pesqui ­ sa pedagógica e, de maneira mais ampla, toda a pes­quisa na área da educação”. Trata­se da ameaça",
+    "options": [
+      "da empiria.",
+      "da abstração.",
+      "do cotidiano escolar.",
+      "da cientificidade.",
+      "da fenomenologia.06. Entre as razões apresentadas por Castro (2000) para a “implantação de mecanismos de monitoramento e acom­panhamento das ações e políticas em curso”, está uma que cumpre “dois requisitos básicos da democracia: a ampla disseminação dos resultados obtidos nos levanta ­ mentos e avaliações realizados; e a permanente presta­ção de contas à sociedade”. Conforme a autora, trata­se especificamente de assegurar a"
+    ]
+  },
+  {
+    "num": 13,
+    "stem": "De acordo com o documento Conselhos escolares: democratização da escola e construção da cidadania (Brasil, 2004), no processo de elaboração do projeto político­pedagógico da escola, compete ao Conselho Escolar, entre outras ações,",
+    "options": [
+      "definir prioridades, restringindo sua atuação ao pla­ nejamento e não intervindo nas estratégias de ações.",
+      "aplicar soluções trazidas da experiência nacional ou internacional de educação escolar, tendo em vista a eficácia educacional.",
+      "debater e tornar claros os objetivos e os valores a serem coletivamente assumidos, bem como contri­buir para a organização do currículo escolar.",
+      "contratar, com probidade administrativa, os especia ­ listas responsáveis pela elaboração do projeto políti­co­pedagógico.",
+      "promover a improvisação no cotidiano escolar, para que este prescinda das amarras representadas por objetivos predefinidos. 5 SEED2402/012-PEFM-Matemática Confidencial até o momento da aplicação.18. De acordo com o documento Política de Educação Especial do Estado de São Paulo (São Paulo/ Estado; Secretaria da Educação, 2021), o atendimento educa ­ cional especializado (AEE) é disponibilizado em dois for­matos. Um deles ocorre quando o atendimento oferecido aos estudantes se dá em espaço físico não totalmente dedicado ao AEE, ou seja, que em momentos diversos é utilizado para outras atividades pedagógicas. Conforme o documento, essa forma de AEE é denominada"
+    ]
+  },
+  {
+    "num": 15,
+    "stem": "Conforme o documento Diretriz Curricular de Tecnologia e Inovação (São Paulo/ Estado; Secretaria da Educação, 2009), a Integração da Tecnologia com a Área de Lingua ­ gens supõe, entre outros tópicos,",
+    "options": [
+      "a manutenção das fontes físicas como prioritárias para a realização de pesquisas.",
+      "a análise crítica de conteúdos que circulam na rede.",
+      "a habilidade de produzir discursos de pós­verdade.",
+      "a proibição do uso de aplicativos para realizar ativi­ dades.",
+      "o desencorajamento da prática de postagem e com­ partilhamento de conteúdo."
+    ]
+  },
+  {
+    "num": 16,
+    "stem": "O Currículo Paulista (São Paulo/ Estado; Secretaria da Educação, 2019) considera a Educação Integral como",
+    "options": [
+      "a implementação articulada de uma escola total, sendo do governo federal a responsabilidade admi­nistrativa e do governo estadual a responsabilidade pedagógica.",
+      "um ideal a ser construído e ofertado gradualmente pela rede estadual, a partir do aumento do tempo de permanência na escola.",
+      "a base da formação dos estudantes do estado, inde ­ pendentemente da rede de ensino que frequentam e da jornada que cumprem.",
+      "uma política de assistência social, voltada à necessi ­ dade crescente das famílias trabalhadoras de afastar crianças e adolescentes da exposição à violência e ao uso de drogas.",
+      "a ampliação das atividades recreativas e de desporto oferecidas no contraturno do período regular em todas as escolas públicas do estado.12. Conforme o documento Indicadores de Qualidade na Educação (Ação Educativa; Unicef; PNUD; Inep­MEC, 2004), assinale a alternativa correta sobre a dimensão da qualidade referente à Avaliação ."
+    ]
+  },
+  {
+    "num": 19,
+    "stem": "Conforme a Resolução CNE/CP n o 1/2012, artigo 2o, §1o, os Direitos Humanos, internacionalmente reconhecidos como um conjunto de direitos civis, políticos, sociais, econômicos, culturais e ambientais, referem­se especifi ­ camente à necessidade de",
+    "options": [
+      "diferenciação entre a formação básica e a formação para a cidadania.",
+      "nivelamento cultural dos países em desenvolvimento pela aquisição da cultura desenvolvida.",
+      "manutenção da ordem social, por meio da estratifi­cação.",
+      "igualdade e de defesa da dignidade humana.",
+      "alinhamento das políticas educativas às diretrizes da ONU."
+    ]
+  },
+  {
+    "num": 20,
+    "stem": "De acordo com o Decreto nº 55.588/2010, artigo 1 o, fica assegurado às pessoas transexuais e travestis o direito",
+    "options": [
+      "ao uso de banheiros específicos para a população transgênero nas escolas da rede estadual, preferen ­ cialmente, ou, alternativamente, o uso de banheiros da equipe escolar.",
+      "ao encaminhamento pela escola para tratamento psicológico e psiquiátrico, a partir da articulação das Secretarias de Educação e de Saúde do Estado de São Paulo.",
+      "à educação sexual e de gênero, desde que acom­panhada da educação religiosa ou para a cidadania.",
+      "à permanência na escola regular, desde que assegu ­ rada a discrição de suas atitudes e seus comporta­mentos, preservando a convivência com os demais membros da comunidade.",
+      "à escolha de tratamento nominal nos atos e proce­dimentos promovidos no âmbito da Administração direta e indireta do Estado de São Paulo.17. Analise a imagem do Cone da Experiência, extraída do documento Reflexões pedagógicas sobre o ensino e aprendizagem de pessoas jovens e adultas (São Paulo/ Estado; Secretaria da Educação, 2013). A esse respeito, assinale a alternativa correta, conforme o documento."
+    ]
+  },
+  {
+    "num": 21,
+    "stem": "No livro intitulado Mentalidades matemáticas, Jo Boaler, nas considerações finais do capítulo “Atividades mate­ máticas produtivas”, afirma que quando “as tarefas de matemática são abertas para diferentes maneiras de ver, para métodos e rotas distintos e para representações variadas, tudo muda”, e oferece seis sugestões que acre­dita que podem funcionar para “abrir as tarefas matemáti­cas e aumentar seu potencial para aprendizagem”, entre elas sugere que se",
+    "options": [
+      "inicie a tarefa com métodos consagrados.",
+      "formule o problema antes de ensinar o método.",
+      "procure relacionar tarefas semelhantes.",
+      "amplie a tarefa para que ela tenha paralelo com a realidade.",
+      "peça aos alunos paciência e confiança em si próprios."
+    ]
+  },
+  {
+    "num": 22,
+    "stem": "Ao discutir o que faz um bom professor, no livro Educa- ção Matemática: da teoria à prática, D’Ambrosio sinteti­zou as qualidades de um professor em três categorias. Ao tratar de uma dessas categorias, esse autor afirma que “Tudo o que fazemos, o nosso comportamento, as nossas opiniões e atitudes são registrados e gravados pelos alunos e entrarão naquele caldeirão que fará a sopa de sua consciência”. A categoria que motivou o autor a escrever essa frase foi a",
+    "options": [
+      "política.",
+      "emocional.",
+      "de conhecimentos.",
+      "social.",
+      "de argumentação."
+    ]
+  },
+  {
+    "num": 23,
+    "stem": "Uma loja recebeu, no dia 1 o de julho, uma remessa de 900 celulares, alguns do modelo A e os demais do mode­ lo B, de maneira que a razão entre o número de celulares do modelo A e o número de celulares do modelo B era igual a . Durante esse mês foram vendidos, dessa remessa, 40 celulares do modelo A e n celulares do modelo B, de modo que a razão entre os números de celulares dos modelos A e B restantes passou a ser . Nessas condições, o número n de celulares vendidos do modelo B, no mês de julho, foi",
+    "options": [
+      "50.",
+      "70.",
+      "80.",
+      "60.",
+      "90. 7 SEED2402/012-PEFM-Matemática Confidencial até o momento da aplicação.rasCUnho 24. Procurando buscar por relações entre os termos de uma progressão aritmética (PA), uma professora escreveu os seguintes números na lousa: –174 –66 60 204 252 Em seguida, afirmou que esses números fazem parte de uma sequência crescente de números inteiros, sendo –300 o menor deles, e que, se um dos 5 números escritos na lousa fosse retirado da sequência, os números restan­tes formariam uma PA. O número que deve ser retirado para formar essa PA é"
+    ]
+  },
+  {
+    "num": 25,
+    "stem": "Três retângulos congruentes, cada um com 16 cm 2 de área, possuem alguns vértices em comum e estão com parte de alguns lados sobrepostos, conforme mostra a figura, que indica os vértices A, B e D, e um ponto C so­ bre o lado de um dos retângulos, tal que A, D e C estão alinhados. A área do triângulo ABC é",
+    "options": [
+      "30 cm2.",
+      "24 cm2.",
+      "16 cm2.",
+      "36 cm2.",
+      "32 cm2. 8 SEED2402/012-PEFM-Matemática Confidencial até o momento da aplicação.rasCUnho 26. No estudo de problemas de contagem, uma situação usual apresenta pessoas com determinadas caracterís­ticas e solicita os números de diferentes maneiras de se escolher algumas delas. Por exemplo, considere o seguinte problema: Em um passeio estão 3 adultos e 7 crianças. Para uma atividade, deverá ser formado um grupo com 4 dessas pessoas, de maneira que o grupo tenha pelo menos 1 adulto. Determine o número de grupos dis­ tintos que podem ser formados. Uma resolução usual, e errada, que muitos alunos fazem, tem como resposta 3⋅C 9,3, com o raciocínio de selecionar 1 dos 3 adultos e depois selecionar uma combinação de 3 pessoas escolhidas entre as 9 restantes. Essa resposta está errada porque conta mais grupos do que deveria e uma possibilidade de determinar a respos­ ta correta é descobrir quantos grupos foram contados a mais e subtrair esse número da resposta do aluno, ou seja, para o problema dado como exemplo, basta subtrair de 3⋅C 9,3 o valor de:"
+    ]
+  },
+  {
+    "num": 27,
+    "stem": "Carlos é um dos alunos de uma turma de oitavo ano. Todos os alunos desse oitavo ano fizeram uma prova com valor máximo igual a 10 pontos. A média das notas de todos os alunos foi igual a 5,4, mas se não considerar ­ mos a nota de Carlos, então a média das notas de todos os outros alunos foi igual a 5,2. Sabendo que a turma de Carlos tem pelo menos 20 alunos, a sua nota nessa prova foi, no mínimo,",
+    "options": [
+      "9,8.",
+      "9,2.",
+      "7,2.",
+      "7,8.",
+      "8,6. 9 SEED2402/012-PEFM-Matemática Confidencial até o momento da aplicação.rasCUnho 28. No programa GeoGebra, o recurso Exibir Rastro permite que se obtenha um retorno visual das posições ocupa ­ das por um objeto a medida em que ele é arrastado ou modificado. Uma aluna fez a seguinte construção nesse programa: criou um Controle Deslizante chamado b, que pode variar de –10 a 10, definiu seu valor como b = –4, criou a função f como sendo y = 2x2 + bx + 3 e obteve seu ponto de mínimo (seu vértice) V = (1, 1), conforme mostra a figura 1. Dessa maneira, para cada valor de b que é escolhido, o programa desenha a parábola com o coefi­ ciente b correspondente. Figura 1 A seguir, a aluna ativou a opção Exibir Rastro para o pon­to V e variou o Controle Deslizante de –10 até 10. Dessa maneira, o vértice V deixou um rastro pela tela, exibindo a posição ocupada por V para cada valor que b assumia. Por exemplo, para b = 4, a função f fica definida como y = 2x 2 + 4x + 3, e o vértice V é o ponto (–1, 1), conforme mostra a figura 2, que exibe a parábola correspondente, mas não exibe o rastro deixado por V. Figura 2 Ao variar os valores de b, ou seja, ao variar o coeficiente do termo de primeiro grau da função f definida por essa aluna, o rastro deixado pelo vértice V está totalmente sobre o gráfico da função:"
+    ]
+  },
+  {
+    "num": 30,
+    "stem": "Ao redor de uma mesa circular estão sentadas 6 pes­ soas. Andreia sugeriu a seguinte brincadeira: cada pes­soa pensa em número e diz esse número apenas para os seus dois vizinhos na mesa, ou seja, apenas para as pessoas que estão imediatamente a sua esquerda e ime­diatamente a sua direita. Em seguida, cada pessoa fala, em voz alta, a soma dos números de seus dois vizinhos. A figura mostra a disposição das pessoas na mesa e a soma que elas falaram em voz alta. Andreia falou 18 em voz alta, logo, o número que ela pen­ sou foi",
+    "options": [
+      "19.",
+      "12.",
+      "6.",
+      "20.",
+      "5. 11 SEED2402/012-PEFM-Matemática Confidencial até o momento da aplicação.rasCUnho 31. Leonardo percorreu uma distância de 90,2 km em 2 horas e 45 minutos, tendo percorrido a primeira parte do percur­so em uma bicicleta, com velocidade média de 40 km/h e a segunda e última parte do percurso a pé, com uma velocidade média de 4 km/h. O total percorrido, em km, a pé, por Leonardo, está compreendido entre"
+    ]
+  },
+  {
+    "num": 33,
+    "stem": "Três barracas de uma festa junina terão como fundo o muro de um terreno. Para delimitar a área destinada a cada barraca, será usado um fio de 24 m de comprimen ­ to, que vai ser cortado em 4 pedaços de medida, em me­tros, igual a h, e 3 pedaços de medida, em metros, igual a b, que serão colados no chão conforme o esquema mostrado na figura. Para que as áreas das barracas sejam a maior possível, a largura b de cada barraca deverá ser",
+    "options": [
+      "3 m.",
+      "6 m.",
+      "5 m.",
+      "4 m.",
+      "2 m. 12 SEED2402/012-PEFM-Matemática Confidencial até o momento da aplicação.rasCUnho 34. Considere, no plano, os pontos A(–3, 2), B(1, 10), C(11, 8), D(9, 2) e E(4, 5) e a reta r, de equação 12x + y = 60. Sejam A , B, C, D e E os pontos obtidos, respectivamente, por reflexão de A, B, C, D e E em relação à reta r. A área do pentágono A BCDE é"
+    ]
+  },
+  {
+    "num": 35,
+    "stem": "Considere que, ao tomar uma injeção com certo antibió ­ tico, a droga passe imediatamente para a corrente san­guínea de um paciente. Suponha que a concentração y dessa droga no organismo tenha um decréscimo expo­ nencial modelado por y = bk t, sendo t o tempo decorrido desde a aplicação da injeção, b a concentração máxima da droga no corpo, que é atingida no momento t = 0 da aplicação da injeção, e k uma constante real positiva menor do que 1. Se, após 24 horas da aplicação da injeção, o organismo elimina 90% dessa droga do corpo, após 12 horas da aplicação da injeção, ainda restarão da droga, em relação à quantidade máxima b, aproxima ­ damente,",
+    "options": [
+      "31,6%.",
+      "42,3%.",
+      "40%.",
+      "20%.",
+      "55%. 13 SEED2402/012-PEFM-Matemática Confidencial até o momento da aplicação.rasCUnho 36. Uma definição para o quadrilátero pipa é: “Pipa é um qua­ drilátero que tem dois pares de lados consecutivos con­gruentes”. Por essa definição, os quadriláteros da figura 1 são pipas: Figura 1 Um quadrilátero pipa ABCD, em que AB = 40 cm, BC = 25 cm, e o ângulo entre esses lados mede 60º, foi construído no plano cartesiano, de maneira que o vértice A está na origem do sistema e o vértice C está sobre o eixo y, conforme mostra a figura 2. Figura 2 O ângulo β, formado pelo semieixo positivo Ox e a semir­reta AB, é o complemento de (A)"
+    ]
+  },
+  {
+    "num": 37,
+    "stem": "Em seu livro A arte de resolver problemas , George Polya propõe quatro fases no trabalho de resolução de um pro­ blema. Para cada fase, o autor propõe algumas pergun ­ tas de auxílio. Na fase de “Estabelecimento de um plano”, uma pergunta sugerida por esse autor foi:",
+    "options": [
+      "É possível reformular o problema?",
+      "É possível chegar ao resultado por um caminho diferente?",
+      "É possível perceber claramente que o passo está certo?",
+      "Quais são os dados?",
+      "Qual é a condicionante? 14 SEED2402/012-PEFM-Matemática Confidencial até o momento da aplicação.rasCUnho 38. Um tronco de pirâmide regular tem altura 4 cm, a base maior, que é um quadrado ABCD de lado 5 cm, e a base menor, que é um quadrado de lado 2,5 cm. Um plano, pa­ ralelo às bases do tronco, determinou o quadrado TUVW, de área 9 cm 2. A distância entre os planos que contêm os quadrados ABCD e TUVW é"
+    ]
+  },
+  {
+    "num": 39,
+    "stem": "No plano cartesiano, considere a circunferência λ de equação (x + 1) 2 + (y – 3)2 = 45. Seja A o centro dessa circunferência e seja B o ponto de intersecção da circun­ ferência com o eixo das abscissas, tal que a reta AB tenha inclinação maior do que 90º. A equação da reta AB é:",
+    "options": [
+      "x + 2y – 6 = 0",
+      "x + y – 2 = 0",
+      "x + y – 15 = 0",
+      "x + 2y – 5 = 0",
+      "x + 3y – 9 = 0 15 SEED2402/012-PEFM-Matemática Confidencial até o momento da aplicação.(B) (C) (D) (E) rasCUnho40. Para explorar as noções de variáveis e condicionais, uma professora está usando a linguagem de programação Logo, que permite controlar uma tartaruga dando instru­ções como FD 100, que faz a tartaruga andar para frente 100 passos, ou RT 90, que faz a tartaruga girar 90º para a direita. Por padrão, na medida em que a tartaruga anda, ela deixa um rastro por onde passou, sendo que andar para frente significa andar no sentido apontado por sua cabeça. Por exemplo, observe o seguinte programa que a professora escreveu: MAKE passo 100 FD :passo RT 90MAKE passo :passo + 50 FD :passo Esse programa cria uma variável passo, com valor 100, faz a tartaruga andar para frente o valor armazenado em passo, ou seja, 100 passos, gira a tartaruga 90º para a direita, soma 50 ao valor da variável passo e armazena o resultado na variável passo, ou seja, modifica o valor da variável passo para 150 e finalmente faz a tartaruga andar para a frente o valor armazenado em passo, ou seja, 150 passos. Estando a tartaruga inicialmente com sua cabeça apontada para cima, o retorno na tela do computador, que também mostra a posição final da tartaruga, foi: Em seguida, a professora escreveu outro programa, usando o comando REPEAT 6, que repete 6 vezes em sequência os comandos que estão entre os colchetes ali­nhados à esquerda: MAKE passo 100 REPEAT 6 [ FD :passo RT 90MAKE passo :passo + 50 IF :passo > 200 [MAKE passo 50] ] Nesse novo programa, a última linha do código entre os col­ chetes alinhados à esquerda verifica se o valor da variável passo é maior do que 200 e, em caso afirmativo, modifica o valor da variável passo para 50. Sabendo que a tartaruga inicia com sua cabeça apontada para cima e termina em uma posição apontando sua cabeça para baixo, após a execução do programa, o retorno na tela do computador, que também mostra a posição final da tartaruga, foi (A) Confidencial até o momento da aplicação."
+    ]
+  }
+]
+  </script>
+
+  <script>
+  const data = JSON.parse(document.getElementById('questions-data').textContent);
+  const quiz = document.getElementById('quiz');
+  const progress = document.getElementById('progress');
+  const resultBox = document.getElementById('resultBox');
+  const scoreTxt = document.getElementById('scoreTxt');
+  const details = document.getElementById('details');
+  const statusBox = document.getElementById('gabaritoStatus');
+
+  const STORAGE_KEY = 'gabarito_matematica_v3';
+  const PIN = '4321';
+
+  function loadGabarito(){ try{ return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); }catch(e){ return {}; } }
+  function saveGabarito(g){ localStorage.setItem(STORAGE_KEY, JSON.stringify(g)); }
+  function clearGabarito(){ localStorage.removeItem(STORAGE_KEY); }
+
+  function render(){
+    const gabarito = loadGabarito();
+    quiz.innerHTML = '';
+    data.forEach((q,i)=>{
+      const card = document.createElement('div');
+      card.className = 'card question';
+      card.dataset.index = i;
+
+      const head = document.createElement('div');
+      head.className = 'qhead';
+      head.innerHTML = `<span class="qnum">Q${i+1}</span> <div class="qstem"><strong>(${q.num})</strong> ${q.stem}</div><span class="qstatus"></span>`;
+      card.appendChild(head);
+
+      const opts = document.createElement('div');
+      opts.className = 'options';
+      const letters = ['A','B','C','D','E'];
+      q.options.slice(0,5).forEach((txt,j)=>{
+        const id = `q${i}_${j}`;
+        const label = document.createElement('label');
+        label.className = 'opt';
+        label.setAttribute('for', id);
+        label.innerHTML = `<input type="radio" name="q${i}" id="${id}" value="${letters[j]}"> <div><strong>(${letters[j]})</strong> ${txt}</div>`;
+        opts.appendChild(label);
+      });
+      card.appendChild(opts);
+
+      // Teacher zone
+      const teacher = document.createElement('div');
+      teacher.className = 'teacher';
+      const sel = document.createElement('select');
+      'ABCDE'.split('').forEach(L=>{ const o=document.createElement('option'); o.value=L; o.textContent=L; sel.appendChild(o); });
+      const saved = gabarito[q.num];
+      if(saved) sel.value = saved;
+      const saveBtn = document.createElement('button');
+      saveBtn.className = 'btn good';
+      saveBtn.textContent = 'Salvar gabarito desta questão';
+      saveBtn.addEventListener('click', ()=>{ const g = loadGabarito(); g[q.num] = sel.value; saveGabarito(g); renderProgress(); refreshStatus(); });
+      teacher.append('Correta: ', sel, saveBtn);
+      card.appendChild(teacher);
+
+      quiz.appendChild(card);
+    });
+    renderProgress();
+    refreshStatus();
+  }
+
+  function renderProgress(){
+    const g = loadGabarito();
+    progress.innerHTML = '';
+    data.forEach(q=>{
+      const pill = document.createElement('div');
+      const has = !!g[q.num];
+      pill.className = 'pill ' + (has ? 'done' : 'miss');
+      pill.textContent = q.num;
+      progress.appendChild(pill);
+    });
+  }
+
+  function refreshStatus(){
+    const g = loadGabarito();
+    const total = data.length;
+    const setCount = data.filter(q => !!g[q.num]).length;
+    statusBox.textContent = setCount === total ? 'Gabarito completo.' : `Gabarito definido em ${setCount} de ${total} questões.`;
+  }
+
+  function setTeacherMode(on){
+    document.querySelectorAll('.teacher').forEach(el=> el.classList.toggle('active', on));
+  }
+
+  // Import/Export gabarito
+  document.getElementById('btnExportKey').addEventListener('click', ()=>{
+    const blob = new Blob([JSON.stringify(loadGabarito(), null, 2)], {type:'application/json'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = 'gabarito.json';
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+  document.getElementById('btnImportKey').addEventListener('click', ()=>{
+    const inp = document.createElement('input');
+    inp.type = 'file'; inp.accept = 'application/json';
+    inp.onchange = e => {
+      const file = e.target.files[0];
+      if(!file) return;
+      const reader = new FileReader();
+      reader.onload = () => { 
+        try { const obj = JSON.parse(reader.result); saveGabarito(obj); renderProgress(); refreshStatus(); alert('Gabarito importado.'); }
+        catch (err) { alert('JSON inválido.'); }
+      };
+      reader.readAsText(file, 'utf-8');
+    };
+    inp.click();
+  });
+
+  // Events
+  document.getElementById('btnTeacher').addEventListener('click', ()=>{ const ok = document.getElementById('pin').value === PIN; if(!ok) return alert('PIN incorreto.'); setTeacherMode(true); });
+  document.getElementById('btnClear').addEventListener('click', ()=>{ if(confirm('Apagar gabarito salvo?')){ clearGabarito(); renderProgress(); refreshStatus(); } });
+  document.getElementById('btnPrint').addEventListener('click', ()=>window.print());
+
+  document.getElementById('btnSubmit').addEventListener('click', ()=>{
+    const g = loadGabarito();
+    let score = 0;
+    let filled = 0;
+    details.innerHTML = '';
+
+    document.querySelectorAll('.question').forEach((card, idx)=>{
+      const qn = data[idx].num;
+      const correct = g[qn];
+      const checkedInput = card.querySelector('input[type=radio]:checked');
+      const marked = checkedInput ? checkedInput.value : null;
+      const opts = card.querySelectorAll('label.opt');
+      const letters = ['A','B','C','D','E'];
+
+      // Reset visual state
+      card.querySelector('.qstatus').textContent='';
+      card.querySelector('.qstatus').classList.remove('ok','bad');
+      opts.forEach(o=> o.classList.remove('correct','hit','miss'));
+
+      // Highlight CORRECT option
+      if (correct) {
+        const cIdx = letters.indexOf(String(correct).toUpperCase());
+        if (cIdx >= 0 && opts[cIdx]) opts[cIdx].classList.add('correct');
+      }
+
+      if (marked) filled++;
+      let line = document.createElement('div');
+
+      if(!correct){
+        line.textContent = `(${qn}) gabarito não definido.`;
+      } else if(marked === correct){
+        card.querySelector('.qstatus').textContent='✅';
+        card.querySelector('.qstatus').classList.add('ok');
+        const mIdx = letters.indexOf(marked);
+        if (mIdx >= 0 && opts[mIdx]) opts[mIdx].classList.add('hit');
+        line.textContent = `(${qn}) ✅ Correta — sua opção: ${marked}`;
+        score++;
+      } else {
+        card.querySelector('.qstatus').textContent='❌';
+        card.querySelector('.qstatus').classList.add('bad');
+        const mIdx = letters.indexOf(marked || '');
+        if (mIdx >= 0 && opts[mIdx]) opts[mIdx].classList.add('miss');
+        line.textContent = `(${qn}) ❌ Errada — sua opção: ${marked || '—'} • gabarito: ${correct}`;
+      }
+      details.appendChild(line);
+    });
+    scoreTxt.textContent = score;
+    resultBox.classList.add('show');
+    window.scrollTo({top:0, behavior:'smooth'});
+  });
+
+  // Init
+  render();
+  </script>
+
+  <!-- Gabarito Matemática embutido automaticamente (2025-10-05T22:31:45) -->
+  <script>
+    const DEFAULT_GABARITO_MATEMATICA = {'1': 'B', '2': 'E', '3': 'C', '4': 'A', '5': 'C', '7': 'B', '8': 'A', '10': 'E', '11': 'B', '13': 'C', '15': 'B', '16': 'B', '19': 'D', '20': 'E', '21': 'B', '22': 'A', '23': '60', '24': '204', '25': '24', '26': '105', '27': '9.8', '28': 'parábola', '30': '6', '33': '3', '34': '112', '35': '31.6', '36': '30', '37': 'B', '38': '2.4', '39': 'x + 2y – 5 = 0', '40': 'hexágono irregular com mudanças de lado'};
+    (function() {
+      try {
+        const key = (typeof STORAGE_KEY !== 'undefined' && STORAGE_KEY) ? STORAGE_KEY : 'gabarito_matematica_v3';
+        const current = JSON.parse(localStorage.getItem(key) || 'null');
+        if (!current || !Object.keys(current).length) {
+          localStorage.setItem(key, JSON.stringify(DEFAULT_GABARITO_MATEMATICA));
+        }
+      } catch (e) { /* no-op */ }
+    })();
+  </script>
+
+</body>
+</html>
